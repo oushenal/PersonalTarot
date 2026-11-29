@@ -2,6 +2,10 @@ import { CARDS, CARD_BY_ID, CRYSTALS } from "./data/cards.js";
 import { CARD_TEXT } from "./data/card-text.js";
 import { classify, cryptoSeed, mulberry32, SPREADS } from "./data/spreads.js";
 
+// Asset URLs are resolved from this module, not from the page URL, so the site
+// works whether index.html sits in the repo root (GitHub Pages) or in src/.
+const ASSET_BASE = new URL("./assets/", import.meta.url).href;
+
 // The book text is the reading layer; missing entries keep the short fallback.
 for (const card of CARDS) {
   const text = CARD_TEXT[card.id];
@@ -283,7 +287,7 @@ function createCard(card) {
       <div class="face front"></div>
     </div>`;
   const front = $(".front", el);
-  front.style.backgroundImage = `url("./assets/cards/${card.id}.webp")`;
+  front.style.backgroundImage = `url("${ASSET_BASE}cards/${card.id}.webp")`;
   card.el = el;
   els.cards.appendChild(el);
   el.addEventListener("pointerdown", (e) => startDrag(e, card));
@@ -546,7 +550,7 @@ function startFanDrag(e, id, el) {
     if (!ghost) {
       ghost = document.createElement("div");
       ghost.className = "fan-ghost";
-      ghost.style.backgroundImage = 'url("./assets/cards/back.webp")';
+      ghost.style.backgroundImage = `url("${ASSET_BASE}cards/back.webp")`;
       views.table.appendChild(ghost);
     }
     ghost.style.left = `${clamp(p.x, 260, 1660)}px`;
@@ -720,7 +724,7 @@ function renderReading() {
     return `
       <figure class="read-card">
         <div class="rc-label">${label || "—"}</div>
-        <div class="rc-frame"><img class="${c.reversed ? "reversed" : ""}" src="./assets/cards/${c.id}.webp" alt="${d.name}${orientation(c)}"></div>
+        <div class="rc-frame"><img class="${c.reversed ? "reversed" : ""}" src="${ASSET_BASE}cards/${c.id}.webp" alt="${d.name}${orientation(c)}"></div>
         <figcaption class="rc-meta"><b>${d.name}</b><span>${orientation(c)}</span></figcaption>
       </figure>`;
   }).join("");
@@ -818,7 +822,7 @@ function beginStoneLift(stone, e) {
   clone.className = "stone-float";
   clone.style.width = `${w}px`;
   clone.style.height = `${h}px`;
-  clone.innerHTML = `<img src="./assets/crystals/split-${stone.spec.file}.png" alt="">`;
+  clone.innerHTML = `<img src="${ASSET_BASE}crystals/split-${stone.spec.file}.png" alt="">`;
   views.table.appendChild(clone);
   state.stoneDrag = { stone, clone, w, h };
   stone.el.classList.add("is-lifted");
@@ -857,7 +861,7 @@ function finishStoneDrop(e) {
   item.style.height = `${drag.h}px`;
   item.style.left = `${clamp(p.x - drag.w / 2, 260, 1700)}px`;
   item.style.top = `${clamp(p.y - drag.h / 2, 260, 820)}px`;
-  item.innerHTML = `<img src="./assets/crystals/split-${drag.stone.spec.file}.png" alt="${drag.stone.data.name}">`;
+  item.innerHTML = `<img src="${ASSET_BASE}crystals/split-${drag.stone.spec.file}.png" alt="${drag.stone.data.name}">`;
   els.placedStones.appendChild(item);
   drag.clone.remove();
   const placed = { data: drag.stone.data, spec: drag.stone.spec, el: item };
@@ -961,7 +965,7 @@ function initPlate() {
     el.style.top = `${spec.y}%`;
     el.style.width = `${spec.w}%`;
     el.style.height = `${spec.h}%`;
-    el.innerHTML = `<img src="./assets/crystals/split-${spec.file}.png" alt="" draggable="false">`;
+    el.innerHTML = `<img src="${ASSET_BASE}crystals/split-${spec.file}.png" alt="" draggable="false">`;
     const stone = { data, el, index, spec };
     el.addEventListener("pointerenter", (e) => showStoneTip(stone, e));
     el.addEventListener("pointermove", (e) => showStoneTip(stone, e));
