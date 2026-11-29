@@ -54,6 +54,7 @@
             <button type="button" class="ghost-btn" id="draw">展牌</button>
             <button type="button" class="ghost-btn" id="reset">洗牌</button>
             <button type="button" class="ghost-btn" id="sound" aria-pressed="false" title="环境声">声</button>
+            <button type="button" class="ghost-btn" id="reference" title="牌阵参考">牌阵</button>
           </div>
         </header>
 
@@ -69,6 +70,7 @@
           <div class="plate-stones" id="plate-stones"></div>
         </div>
         <div class="ghosts" id="ghosts" aria-hidden="true"></div>
+        <div class="spread-candidates" id="spread-candidates" aria-label="牌阵候选"></div>
         <div class="fan" id="fan" aria-hidden="true"></div>
         <button type="button" class="fan-close" id="fan-close">收牌</button>
 
@@ -120,6 +122,28 @@
           </div>
 
           <aside class="reading-panel" id="reading-panel" aria-label="解读文字"></aside>
+        </div>
+      </section>
+
+      <!-- 04 · spread reference -->
+      <section class="view reference-view" id="view-reference" aria-label="牌阵参考" aria-hidden="true">
+        <div class="reading-bg" aria-hidden="true">
+          <img src="./src/assets/scene/table-noplate.jpg" alt="">
+        </div>
+        <header class="reading-head">
+          <button type="button" class="ghost-btn" id="ref-back">← 回到桌边</button>
+          <div class="reference-heading">牌阵参考 <span id="ref-count">25 种</span></div>
+          <div class="reference-head-en">SPREAD LIBRARY</div>
+        </header>
+        <div class="reference-wrap">
+          <aside class="reference-list" id="reference-list" aria-label="牌阵列表"></aside>
+          <div class="reference-main">
+            <div class="reference-stage" id="reference-layout" aria-live="polite"></div>
+            <div class="reference-copy">
+              <h2 class="reference-title" id="reference-title"></h2>
+              <p class="reference-desc" id="reference-desc"></p>
+            </div>
+          </div>
         </div>
       </section>
 

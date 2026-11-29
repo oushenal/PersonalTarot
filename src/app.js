@@ -22,6 +22,7 @@ const views = {
   opening: $("#view-opening"),
   table: $("#view-table"),
   reading: $("#view-reading"),
+  reference: $("#view-reference"),
 };
 
 const els = {
@@ -42,6 +43,14 @@ const els = {
   flip: $("#flip"),
   reveal: $("#reveal"),
   sound: $("#sound"),
+  reference: $("#reference"),
+  candidates: $("#spread-candidates"),
+  refBack: $("#ref-back"),
+  refCount: $("#ref-count"),
+  referenceList: $("#reference-list"),
+  referenceLayout: $("#reference-layout"),
+  referenceTitle: $("#reference-title"),
+  referenceDesc: $("#reference-desc"),
   crystalName: $("#crystal-name"),
   crystalDot: $("#crystal-dot"),
   crystalStatus: $("#crystal-status"),
@@ -102,6 +111,8 @@ const state = {
   plateDrag: null,
   parkTimer: 0,
   recognition: null,
+  preferredSpread: null,
+  referenceId: "single",
   userMoved: false,
   drag: null,
   stoneDrag: null,
@@ -134,6 +145,9 @@ function setView(name) {
     els.readingPanel.scrollTop = 0;
     setTimeout(() => els.back.focus(), 80);
   }
+  if (name === "reference") {
+    setTimeout(() => els.refBack.focus(), 80);
+  }
   if (name === "table" && state.cards.length) {
     els.ghosts.classList.remove("is-clearing");
   }
@@ -159,6 +173,7 @@ function initDeck() {
   state.cards = [];
   state.userMoved = false;
   state.recognition = null;
+  state.preferredSpread = null;
   state.fanOpen = false;
   state.fanClosing = false;
   state.fanCloseToken += 1;
@@ -169,6 +184,8 @@ function initDeck() {
   els.cards.innerHTML = "";
   els.ghosts.innerHTML = "";
   els.ghosts.classList.remove("is-clearing");
+  els.candidates.innerHTML = "";
+  els.candidates.classList.remove("is-visible");
   els.fan.innerHTML = "";
   els.fan.classList.remove("is-open");
   els.fan.setAttribute("aria-hidden", "true");
@@ -352,11 +369,18 @@ function updateRecognition() {
   const n = state.cards.length;
   if (!n) {
     state.recognition = null;
+    state.preferredSpread = null;
+    els.candidates.innerHTML = "";
+    els.candidates.classList.remove("is-visible");
     setStatus("等待第一张牌", "");
     return;
   }
   const points = state.cards.map((c) => [c.x / 1080, c.y / 1080]);
-  const res = classify(points);
+  let res = classify(points, state.preferredSpread);
+  if (state.preferredSpread && !res.candidates.some((s) => s.id === state.preferredSpread)) {
+    state.preferredSpread = null;
+    res = classify(points);
+  }
   state.recognition = res;
   if (!res) return;
 
@@ -368,6 +392,7 @@ function updateRecognition() {
     setStatus("自由牌阵 · 位置还没有形成熟悉形状", "is-free");
   }
 
+  renderCandidates(res);
   if (res.band === "free") return;
   state.cards.forEach((card, i) => {
     const label = res.labels[i];
@@ -380,6 +405,34 @@ function updateRecognition() {
     g.style.top = `${card.y - 128}px`;
     els.ghosts.appendChild(g);
   });
+}
+
+function renderCandidates(res) {
+  els.candidates.innerHTML = "";
+  els.candidates.classList.remove("is-hiding");
+  if (!res || res.band === "free" || res.candidates.length < 2) {
+    els.candidates.classList.remove("is-visible");
+    return;
+  }
+  res.candidates.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `spread-choice${s.id === res.id ? " is-selected" : ""}`;
+    b.textContent = s.name;
+    b.addEventListener("click", () => {
+      if (state.preferredSpread === s.id) return;
+      state.preferredSpread = s.id;
+      $$(".spread-choice", els.candidates).forEach((x) => x.classList.toggle("is-selected", x === b));
+      els.ghosts.classList.add("is-switching");
+      window.clearTimeout(state.candidateTimer);
+      state.candidateTimer = window.setTimeout(() => {
+        updateRecognition();
+        els.ghosts.classList.remove("is-switching");
+      }, 360);
+    });
+    els.candidates.appendChild(b);
+  });
+  els.candidates.classList.add("is-visible");
 }
 
 function positionGhosts() {
@@ -644,6 +697,7 @@ function readingTargets() {
 
 async function enterReading() {
   if (!state.cards.length || state.flipping) return;
+  views.table.classList.add("is-settled");
   const hadFan = state.fanOpen;
   views.table.classList.add("is-reading");
   renderReading();
@@ -658,6 +712,7 @@ async function enterReading() {
     fanDone = new Promise((resolve) => window.setTimeout(resolve, 950));
   }
   els.ghosts.classList.add("is-clearing");
+  els.candidates.classList.remove("is-visible");
 
   const cards = $$(".card", els.cards);
   const rect = canvas.getBoundingClientRect();
@@ -1162,12 +1217,65 @@ function resetGame() {
   finishReset();
 }
 
+/* ----------------------------------------------------------- spread reference */
+const REF_CARD = { w: 112, h: 184 };
+const REF_STAGE = { w: 900, h: 660, x: 50, y: 48 };
+
+function buildReferenceList() {
+  if (els.referenceList.childElementCount) return;
+  SPREADS.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "reference-item";
+    b.dataset.id = s.id;
+    b.innerHTML = `<span>${s.name}</span><em>${s.points.length} 张</em>`;
+    b.addEventListener("click", () => renderReference(s));
+    els.referenceList.appendChild(b);
+  });
+  els.refCount.textContent = `${SPREADS.length} 种`;
+}
+
+function renderReference(spread) {
+  if (!spread) return;
+  state.referenceId = spread.id;
+  $$(".reference-item", els.referenceList).forEach((b) => {
+    b.classList.toggle("is-active", b.dataset.id === spread.id);
+  });
+  els.referenceLayout.innerHTML = "";
+  const placed = spread.layout.map(([x, y], i) => {
+    // The two centre cards of the Celtic Cross overlap in the standard layout;
+    // fan them slightly in the reference so both labels remain readable.
+    let px = x, py = y;
+    if (spread.id === "celtic" && i === 1) { px += 5; py += 6; }
+    const left = REF_STAGE.x + (px / 100) * REF_STAGE.w - REF_CARD.w / 2;
+    const top = REF_STAGE.y + (py / 100) * REF_STAGE.h - REF_CARD.h / 2;
+    const card = document.createElement("div");
+    card.className = "reference-card";
+    card.style.left = `${left}px`;
+    card.style.top = `${top}px`;
+    card.style.zIndex = String(i + 1);
+    card.innerHTML = `<img src="${ASSET_BASE}cards/back.webp" alt=""><span>${spread.labels[i] || ""}</span>`;
+    els.referenceLayout.appendChild(card);
+  });
+  els.referenceTitle.textContent = spread.name;
+  els.referenceDesc.textContent = spread.description || "";
+}
+
+function openReference() {
+  views.table.classList.add("is-settled");
+  buildReferenceList();
+  const spread = SPREADS.find((s) => s.id === state.referenceId) || SPREADS[0];
+  renderReference(spread);
+  setView("reference");
+}
+
 /* --------------------------------------------------------------------- bind */
 els.enter.addEventListener("click", () => {
   const video = $("#flame-video");
   if (video) video.pause();
   setView("table");
   window.setTimeout(() => views.opening.classList.add("is-gone"), 1900);
+  window.setTimeout(() => views.table.classList.add("is-settled"), 2600);
   if (!state.deck.length) initDeck();
 });
 els.deck.addEventListener("click", () => {
@@ -1193,6 +1301,8 @@ els.reveal.addEventListener("click", async () => {
   await enterReading();
 });
 els.back.addEventListener("click", () => setView("table"));
+els.reference.addEventListener("click", openReference);
+els.refBack.addEventListener("click", () => setView("table"));
 els.again.addEventListener("click", resetGame);
 els.reset.addEventListener("click", resetGame);
 els.sound.addEventListener("click", toggleSound);
