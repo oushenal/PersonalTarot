@@ -1,0 +1,4 @@
+﻿import fs from "node:fs";
+const PORT=9223; const targets=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); const page=targets.find(t=>t.type==='page'); const ws=new WebSocket(page.webSocketDebuggerUrl); await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j}); let id=0; const p=new Map(); ws.onmessage=e=>{const m=JSON.parse(e.data); if(m.id&&p.has(m.id)){p.get(m.id)(m.result);p.delete(m.id)}}; const send=(method,params={})=>new Promise(r=>{const i=++id;p.set(i,r);ws.send(JSON.stringify({id:i,method,params}))}); const ev=async x=>(await send('Runtime.evaluate',{expression:x,returnByValue:true})).result.value;
+console.log(await ev(`(()=>{const e=document.querySelector('#fan-close');const r=e.getBoundingClientRect();const c=getComputedStyle(e);return {r:{x:r.x,y:r.y,w:r.width,h:r.height},top:c.top,bottom:c.bottom,pos:c.position,display:c.display}})()`));
+ws.close();

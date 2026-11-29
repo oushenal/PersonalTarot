@@ -1,0 +1,17 @@
+.edge-*/
+.tmp/
+.pylibs/
+.ssh/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# 发布版不提交原始大图、书稿、旧 QA 与调试图
+references/source/
+references/qa/
+references/debug/
+references/archive/
+references/images/

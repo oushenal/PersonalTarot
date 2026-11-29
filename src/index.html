@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0908">
+  <title>霁 · Tarot</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="canvas" id="canvas">
+
+      <!-- 01 · opening. Darkness, a flame, then the table emerges from its light. -->
+      <section class="view opening-view is-active" id="view-opening" aria-label="开场">
+        <img class="opening-plate" src="./assets/scene/opening-plate.jpg" alt="黑暗里，桌布左上角的一盏铜油灯亮起，暖光照亮牌桌、牌堆与水晶。">
+        <video class="opening-video" id="flame-video" src="./assets/scene/flame.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <div class="opening-dressing" aria-hidden="true">
+          <img class="opening-deck" src="./assets/scene/deck.png" alt="">
+        </div>
+        <div class="opening-wm" aria-hidden="true"></div>
+        <div class="opening-wm-tl" aria-hidden="true"></div>
+        <div class="opening-dark" aria-hidden="true"></div>
+        <div class="opening-glow" aria-hidden="true"></div>
+        <div class="opening-veil" aria-hidden="true"></div>
+        <div class="opening-copy">
+          <div class="opening-title">霁</div>
+          <div class="opening-en">What do you seek for?</div>
+          <div class="opening-zh">所求何物？因何而来？</div>
+        </div>
+        <button class="enter" id="enter" type="button">
+          <span>入席</span><span class="arrow">→</span>
+        </button>
+        <div class="opening-note">七十八张 · 1909 年公版韦特 · 请把声音打开</div>
+      </section>
+
+      <!-- 02 · table -->
+      <section class="view table-view" id="view-table" aria-label="牌桌" aria-hidden="true">
+        <img class="table-bg" src="./assets/scene/table-noplate.jpg" alt="俯视的深色桌布，左上角一盏铜烛台，空出的桌面上等待摆牌。">
+        <div class="table-shade" aria-hidden="true"></div>
+
+        <header class="topbar">
+          <div class="brand">
+            <span class="cn">霁</span>
+            <span class="en">TAROT · 1909</span>
+          </div>
+
+          <div class="top-actions">
+            <button type="button" class="ghost-btn" id="draw">展牌</button>
+            <button type="button" class="ghost-btn" id="reset">洗牌</button>
+            <button type="button" class="ghost-btn" id="sound" aria-pressed="false" title="环境声">声</button>
+          </div>
+        </header>
+
+        <button class="deck" id="deck" type="button" aria-label="洗牌并展开整副牌">
+          <img class="deck-art" src="./assets/scene/deck.png" alt="桌布中央的一叠塔罗牌，牌背是暗绿与旧金的旧书纹样。">
+        </button>
+        <button class="deck-label" id="shuffle" type="button" aria-label="洗牌并展开整副牌">洗牌</button>
+
+        <div class="cards" id="cards"></div>
+        <div class="placed-stones" id="placed-stones" aria-label="桌布上的水晶"></div>
+        <div class="plate" id="plate" aria-label="水晶盘">
+          <img class="plate-art" src="./assets/scene/plate-empty.png" alt="铜盘里放着干花和一支羽毛笔，等待放入水晶。">
+          <div class="plate-stones" id="plate-stones"></div>
+        </div>
+        <div class="ghosts" id="ghosts" aria-hidden="true"></div>
+        <div class="fan" id="fan" aria-hidden="true"></div>
+        <button type="button" class="fan-close" id="fan-close">收牌</button>
+
+        <div class="status" id="status" role="status" aria-live="polite">
+          <span id="status-text">等待第一张牌</span>
+        </div>
+
+        <div class="foot">
+          <div class="foot-row">
+            <div class="crystal-status" id="crystal-status">
+              <span class="dot" id="crystal-dot"></span>
+              <span id="crystal-name">石盘 · 拖一颗到桌布</span>
+            </div>
+            <div class="table-actions">
+              <button type="button" class="table-btn primary" id="flip" disabled>翻牌</button>
+              <button type="button" class="table-btn primary" id="reveal" disabled>解读</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint">按住拖动 · 放开辨认</div>
+
+        <div class="toast" id="toast" hidden></div>
+        <div class="stone-tip" id="stone-tip" hidden></div>
+      </section>
+
+      <!-- 03 · reading -->
+      <section class="view" id="view-reading" aria-label="解读" aria-hidden="true">
+        <div class="reading-bg" aria-hidden="true">
+          <img src="./assets/scene/table-noplate.jpg" alt="">
+        </div>
+
+        <header class="reading-head">
+          <button type="button" class="ghost-btn" id="back">← 回到桌边</button>
+          <div class="reading-seed" id="reading-seed"></div>
+          <button type="button" class="ghost-btn" id="again">再抽一次</button>
+        </header>
+
+        <div class="reading-wrap">
+          <div class="reading-left">
+            <div class="reading-kicker">TAROT / READING</div>
+            <h1 class="reading-title">霁</h1>
+            <p class="reading-sub">
+              <span class="en">What do you seek for?</span>
+              <span class="zh">所求何物？因何而来？</span>
+            </p>
+            <div class="reading-spread" id="reading-spread"></div>
+            <div class="reading-cards" id="reading-cards"></div>
+          </div>
+
+          <aside class="reading-panel" id="reading-panel" aria-label="解读文字"></aside>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

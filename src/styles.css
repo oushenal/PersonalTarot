@@ -1,0 +1,1824 @@
+/* 霁 — a quiet table for tarot
+   Palette is deliberately low-chroma; gold is light, not decoration. */
+
+:root {
+  --ink: #e9d9c3;
+  --body: #beab95;
+  --muted: #a9977f;
+  --faint: #8e7f6b;
+  --caption: #968672;
+  --gold: #c99f63;
+  --gold-hi: #e8c08a;
+  --oxblood: #2b1417;
+  --black: #0a0908;
+  --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --ui: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --display: "Cormorant Unicase", "Times New Roman", serif;
+  --uncial: "Uncial Antiqua", "Cormorant Unicase", serif;
+  --ease: cubic-bezier(.22, .8, .22, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #050403;
+  color: var(--body);
+  font-family: var(--ui);
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+button { font: inherit; }
+
+[hidden] { display: none !important; }
+
+/* The whole composition is authored at 1920×1080 and scaled as one object. */
+.stage {
+  position: relative;
+  width: min(100vw, 177.777vh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 30px 120px rgba(0, 0, 0, .85);
+}
+
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transform-origin: center center;
+  background: #050403;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .65s var(--ease), visibility .65s;
+}
+
+.view.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.view > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.table-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 4, 3, .38) 0%, transparent 26%, transparent 72%, rgba(5, 4, 3, .28) 100%),
+    radial-gradient(ellipse at 50% 52%, transparent 0 48%, rgba(5, 4, 3, .28) 100%);
+}
+
+/* ------------------------------------------------------------------ opening */
+.opening-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    linear-gradient(180deg, rgba(5, 4, 3, .10) 0%, transparent 46%, rgba(5, 4, 3, .42) 100%),
+    radial-gradient(ellipse at 28% 28%, transparent 0 38%, rgba(5, 4, 3, .22) 100%);
+  pointer-events: none;
+}
+
+.enter {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 26px 13px 30px;
+  border: 1px solid rgba(201, 159, 99, .55);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .42);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: .16em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background .35s, border-color .35s, color .35s, transform .35s;
+}
+
+.enter:hover {
+  background: rgba(43, 20, 23, .55);
+  border-color: var(--gold-hi);
+  color: #fff3df;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.enter .arrow {
+  font-family: var(--ui);
+  font-size: 13px;
+  opacity: .8;
+}
+
+.opening-note {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 38px;
+  transform: translateX(-50%);
+  color: rgba(150, 134, 114, .75);
+  font-size: 12px;
+  letter-spacing: .18em;
+  white-space: nowrap;
+}
+
+/* v3 opening: darkness → a flame at the lamp → its light reveals the table. */
+.opening-view .opening-plate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+}
+.opening-video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: brightness(1) saturate(1) contrast(1);
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.opening-view.is-flame .opening-video { opacity: 1; }
+.opening-view.is-lit .opening-video {
+  opacity: 1;
+  transition: opacity .8s ease;
+}
+.opening-view.is-lit .opening-wm,
+.opening-view.is-lit .opening-wm-tl { opacity: 1; }
+
+.opening-dressing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.opening-view.is-lit .opening-dressing { opacity: 1; }
+.opening-deck {
+  position: absolute;
+  left: 804px;
+  top: 390px;
+  width: 312px;
+  height: auto;
+}
+.opening-plate-art {
+  position: absolute;
+  left: 1010px;
+  top: 128px;
+  width: 660px;
+  height: auto;
+}
+
+/* The source loop carries a small generator watermark in the cloth corner.
+   A feathered patch from the clean plate sits over exactly that area. */
+.opening-wm {
+  position: absolute;
+  left: 1440px;
+  top: 850px;
+  z-index: 2;
+  width: 480px;
+  height: 230px;
+  background: url("./assets/scene/wm-patch.png") center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 1.2s ease .35s;
+  pointer-events: none;
+}
+.opening-view.is-flame .opening-wm { opacity: 1; }
+.opening-view.is-lit .opening-wm { opacity: 1; }
+
+/* The same loop carries a small “AI 生成” stamp at the very top-left. */
+.opening-wm-tl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 380px;
+  height: 180px;
+  background: radial-gradient(ellipse at 0 0, rgba(9, 5, 5, 1) 0 55%, rgba(9, 5, 5, .9) 70%, rgba(9, 5, 5, 0) 92%);
+  filter: blur(6px);
+  opacity: 0;
+  transition: opacity 1.1s ease .25s;
+  pointer-events: none;
+}
+.opening-view.is-flame .opening-wm-tl { opacity: 1; }
+.opening-view.is-lit .opening-wm-tl { opacity: 1; }
+
+.opening-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #050403;
+  opacity: 1;
+  transition: opacity 2.5s cubic-bezier(.22, .61, .36, 1) .25s;
+  pointer-events: none;
+}
+.opening-view.is-lit .opening-dark { opacity: 0; }
+
+.opening-glow {
+  position: absolute;
+  left: 22%;
+  top: 19%;
+  z-index: 4;
+  width: 1500px;
+  height: 1500px;
+  transform: translate(-50%, -50%) scale(.06);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 229, 170, .48) 0%, rgba(245, 177, 88, .30) 12%, rgba(177, 97, 44, .16) 34%, transparent 70%);
+  filter: blur(14px);
+  opacity: 0;
+  transition:
+    opacity 1.1s ease .05s,
+    transform 3.6s cubic-bezier(.17, .67, .23, 1) .05s;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.opening-view.is-flame .opening-glow {
+  opacity: .55;
+  transform: translate(-50%, -50%) scale(.13);
+}
+.opening-view.is-lit .opening-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.opening-copy {
+  position: absolute;
+  left: 112px;
+  top: 470px;
+  z-index: 5;
+  opacity: 0;
+  animation: opening-copy-in 1.4s var(--ease) 2.75s forwards;
+  pointer-events: none;
+}
+.opening-title {
+  font-family: var(--serif);
+  font-size: 126px;
+  line-height: .92;
+  color: var(--ink);
+  letter-spacing: .04em;
+  text-shadow: 0 2px 8px rgba(4, 3, 3, .72);
+}
+.opening-en {
+  margin-top: 22px;
+  font-family: var(--display);
+  font-size: 34px;
+  letter-spacing: .06em;
+  color: rgba(232, 208, 170, .94);
+}
+.opening-zh {
+  margin-top: 8px;
+  font-size: 21px;
+  letter-spacing: .18em;
+  color: rgba(190, 171, 149, .88);
+}
+@keyframes opening-copy-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.enter,
+.opening-note {
+  opacity: 0;
+  animation: opening-copy-in 1.1s var(--ease) 3.35s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-plate,
+  .opening-video,
+  .opening-wm,
+  .opening-wm-tl,
+  .opening-dark,
+  .opening-glow,
+  .opening-copy,
+  .enter,
+  .opening-note {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1;
+  }
+  .opening-view .opening-plate { opacity: 1; }
+  .opening-view .opening-wm { opacity: 1; }
+  .opening-view .opening-wm-tl { opacity: 1; }
+  .opening-view .opening-dark { opacity: 0; }
+  .opening-view .opening-video { filter: none; }
+  .opening-glow { transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* -------------------------------------------------------------------- table */
+.topbar {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 32px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.topbar button { pointer-events: auto; }
+
+.brand .cn {
+  font-family: var(--serif);
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: .08em;
+}
+
+.brand .en {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: .15em;
+  color: var(--muted);
+}
+
+.modes {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(201, 159, 99, .22);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .42);
+  backdrop-filter: blur(5px);
+}
+
+.mode {
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  padding: 8px 18px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: .13em;
+  cursor: pointer;
+  transition: color .3s, background .3s;
+}
+
+.mode:hover { color: var(--ink); }
+.mode.is-active {
+  color: var(--ink);
+  background: rgba(201, 159, 99, .13);
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ghost-btn {
+  border: 1px solid rgba(201, 159, 99, .24);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .35);
+  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 12px;
+  letter-spacing: .12em;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  transition: color .3s, border-color .3s, background .3s;
+}
+
+.ghost-btn:hover {
+  color: var(--ink);
+  border-color: rgba(201, 159, 99, .55);
+  background: rgba(43, 20, 23, .32);
+}
+
+/* the deck sits over the painted deck at the center of plate B */
+.deck {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  z-index: 8;
+  width: 300px;
+  height: 380px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: opacity .4s, filter .4s;
+  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, .25));
+}
+
+.deck:hover { filter: drop-shadow(0 26px 28px rgba(0, 0, 0, .38)); }
+.deck.is-dim { opacity: .26; pointer-events: none; }
+.deck.is-blocked { pointer-events: none; }
+.deck.is-blocked:hover .deck-stack,
+.deck.is-blocked:focus-visible .deck-stack { opacity: 0; outline: 0; }
+
+/* The painted deck in the plate is the deck; this layer is its hit area. */
+.deck-stack, .deck-stack::before, .deck-stack::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  opacity: 0;
+}
+
+.deck-stack { transition: opacity .3s, transform .4s var(--ease); }
+.deck:hover .deck-stack,
+.deck:focus-visible .deck-stack {
+  opacity: .12;
+  outline: 1px solid rgba(201, 159, 99, .45);
+  outline-offset: 4px;
+}
+.deck:hover .deck-stack { transform: translateY(-4px); }
+
+.deck-cta { display: none; }
+
+/* cards ---------------------------------------------------------------- */
+.cards { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+.card {
+  position: absolute;
+  width: 132px;
+  height: 226px;
+  margin-left: -66px;
+  margin-top: -113px;
+  perspective: 900px;
+  cursor: grab;
+  pointer-events: auto;
+  transition: left .38s var(--ease), top .38s var(--ease);
+  touch-action: none;
+}
+
+.card.is-dragging {
+  transition: none;
+  cursor: grabbing;
+  z-index: 50 !important;
+}
+
+.card:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .68s var(--ease);
+}
+
+.card.face-up .card-inner { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.face.back {
+  background: #2a1216 url("./assets/cards/back.webp") center / cover no-repeat;
+  border: 1px solid rgba(226, 188, 132, .62);
+  box-shadow: 0 18px 28px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .28);
+  filter: brightness(1.06) saturate(1.04);
+}
+
+.face.front {
+  transform: rotateY(180deg);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(201, 159, 99, .38);
+  box-shadow: 0 18px 28px rgba(0, 0, 0, .55);
+}
+
+.card.reversed .face.front { transform: rotateY(180deg) rotate(180deg); }
+
+.card.is-dealing { animation: deal .56s var(--ease) both; }
+
+@keyframes deal {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ethereal labels ------------------------------------------------------ */
+.ghosts { position: absolute; inset: 0; z-index: 30; pointer-events: none; transition: opacity .18s ease; }
+.ghosts.is-clearing { opacity: 0; }
+
+.ghost {
+  position: absolute;
+  width: 150px;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  transition: left .38s var(--ease), top .38s var(--ease);
+  animation: ghost-in .6s var(--ease) both;
+}
+
+.ghost span {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 23px;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  color: rgba(250, 222, 176, .92);
+  text-shadow:
+    0 1px 3px rgba(12, 8, 7, .82),
+    0 0 10px rgba(12, 8, 7, .48),
+    0 0 18px rgba(201, 159, 99, .22);
+}
+
+.ghost.soft span {
+  opacity: .72;
+  filter: blur(.2px);
+  color: rgba(250, 222, 176, .82);
+}
+
+.ghost.soft::after {
+  content: "?";
+  display: block;
+  margin-top: 2px;
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: .2em;
+  color: rgba(201, 159, 99, .5);
+}
+
+@keyframes ghost-in {
+  from { opacity: 0; transform: translate(-50%, -94%); }
+  to { opacity: 1; transform: translate(-50%, -100%); }
+}
+
+/* status + foot -------------------------------------------------------- */
+.status {
+  position: absolute;
+  left: 58px;
+  bottom: 40px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-shadow: 0 2px 10px #000;
+  pointer-events: none;
+}
+
+.status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--faint);
+  box-shadow: 0 0 10px rgba(201, 159, 99, .3);
+}
+
+.status.is-auto { color: var(--ink); }
+.status.is-auto::before { background: var(--gold-hi); }
+
+.status.is-soft { color: var(--muted); }
+.status.is-soft::before {
+  background: transparent;
+  border: 1px solid var(--gold);
+}
+
+.status.is-free { color: var(--faint); }
+
+.foot {
+  position: absolute;
+  left: 50%;
+  bottom: 23px;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.crystal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(201, 159, 99, .25);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .46);
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .12em;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  transition: color .3s, border-color .3s;
+}
+
+.crystal-btn:hover { color: var(--ink); border-color: rgba(201, 159, 99, .55); }
+.crystal-btn .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+  box-shadow: 0 0 12px currentColor;
+}
+
+/* Buttons that are drawn on the table rather than in a browser bar. */
+.table-btn {
+  border: 1px solid rgba(201, 159, 99, .34);
+  border-radius: 2px;
+  background: rgba(12, 9, 8, .48);
+  color: var(--ink);
+  padding: 11px 18px;
+  font-size: 13px;
+  letter-spacing: .12em;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  transition: background .3s, border-color .3s, color .3s;
+}
+
+.table-btn:hover { background: rgba(43, 20, 23, .52); border-color: var(--gold); }
+.table-btn.primary { border-color: rgba(201, 159, 99, .6); }
+.table-btn:disabled { opacity: .3; cursor: default; }
+
+.foot-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.hint {
+  position: absolute;
+  right: 58px;
+  bottom: 40px;
+  z-index: 25;
+  color: rgba(150, 134, 114, .75);
+  font-size: 12px;
+  letter-spacing: .1em;
+  pointer-events: none;
+}
+
+/* fan ------------------------------------------------------------------ */
+.fan {
+  position: absolute;
+  left: 50%;
+  bottom: 440px;
+  z-index: 40;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fan[aria-hidden="true"] { visibility: hidden; }
+
+.fan-card {
+  position: absolute;
+  left: -59px;
+  bottom: 0;
+  width: 118px;
+  height: 200px;
+  padding: 0;
+  border: 1px solid rgba(201, 159, 99, .48);
+  border-radius: 6px;
+  background: url("./assets/cards/back.webp") center / cover no-repeat;
+  box-shadow: 0 12px 20px rgba(0, 0, 0, .55);
+  transform-origin: 50% 560px;
+  transform: rotate(0deg) translateY(300px) scale(.92);
+  opacity: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform .58s var(--ease), opacity .35s var(--ease), border-color .25s;
+  will-change: transform, opacity;
+}
+
+.fan.is-open .fan-card {
+  transform: rotate(var(--a)) translateY(0) scale(1);
+  opacity: 1;
+}
+
+.fan.is-open .fan-card:hover,
+.fan.is-open .fan-card:focus-visible {
+  transform: rotate(var(--a)) translateY(-28px) scale(1.02);
+  border-color: var(--gold-hi);
+  z-index: 999 !important;
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ reading */
+.reading-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.reading-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+  filter: blur(5px) brightness(.42) saturate(.8);
+  transform: scale(1.06);
+}
+
+.reading-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 38%, rgba(10, 9, 8, .12) 0 28%, rgba(5, 4, 3, .68) 100%),
+    linear-gradient(90deg, rgba(5, 4, 3, .15) 0%, rgba(5, 4, 3, .55) 56%, rgba(5, 4, 3, .86) 100%);
+}
+
+.reading-head {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 24px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.reading-head button { pointer-events: auto; }
+
+.reading-seed {
+  color: var(--faint);
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: .18em;
+}
+
+.reading-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 36px;
+  padding: 82px 72px 52px;
+}
+
+.reading-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 0 8px 10px;
+}
+
+.reading-kicker {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+}
+
+.reading-title {
+  position: relative;
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 96px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .04em;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, .55);
+}
+
+.reading-sub {
+  margin: 13px 0 0;
+  color: var(--body);
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: .15em;
+}
+
+.reading-sub .en {
+  display: block;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 25px;
+  letter-spacing: .06em;
+}
+
+.reading-sub .zh {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: .2em;
+}
+
+.reading-spread {
+  margin: 20px 0 0;
+  max-width: 610px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.8;
+  letter-spacing: .04em;
+}
+
+.reading-spread b {
+  color: var(--gold-hi);
+  font-weight: 400;
+  letter-spacing: .14em;
+}
+
+.reading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 18px 12px;
+  align-items: start;
+  margin-top: 32px;
+  min-width: 0;
+}
+
+.read-card {
+  width: 100%;
+  max-width: 140px;
+  margin: 0;
+}
+
+.rc-label {
+  height: 25px;
+  color: var(--gold-hi);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: .22em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 600 / 1030;
+  border: 1px solid rgba(201, 159, 99, .35);
+  border-radius: 5px;
+  background: #0a0908;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .5);
+  overflow: hidden;
+}
+
+.rc-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rc-frame img.reversed { transform: rotate(180deg); }
+
+.rc-meta {
+  margin-top: 9px;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.rc-meta b {
+  display: block;
+  color: var(--body);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-meta span {
+  color: var(--caption);
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+
+.reading-quote {
+  margin-top: auto;
+  padding-top: 26px;
+  max-width: 540px;
+  color: rgba(169, 151, 127, .72);
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: .05em;
+}
+
+.reading-panel {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 36px 42px 30px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 159, 99, .35) transparent;
+  background:
+    linear-gradient(180deg, rgba(20, 12, 11, .80), rgba(9, 8, 7, .88)),
+    radial-gradient(ellipse at 20% 0%, rgba(107, 59, 46, .12), transparent 55%);
+  border: 1px solid rgba(201, 159, 99, .20);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(8px);
+}
+
+.reading-panel::-webkit-scrollbar { width: 6px; }
+.reading-panel::-webkit-scrollbar-thumb { background: rgba(201, 159, 99, .32); border-radius: 3px; }
+
+.panel-kicker {
+  color: var(--caption);
+  font-size: 10px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+
+.panel-title {
+  margin: 9px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .06em;
+}
+
+.panel-sub {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: .12em;
+}
+
+.panel-lens {
+  margin: 16px 0 6px;
+  padding: 13px 16px;
+  border-left: 1px solid rgba(201, 159, 99, .55);
+  background: rgba(201, 159, 99, .055);
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.panel-lens b {
+  color: var(--gold-hi);
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+
+.panel-entry {
+  padding: 13px 0 10px;
+  border-top: 1px solid rgba(201, 159, 99, .14);
+}
+
+.panel-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-entry-head b {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: .05em;
+}
+
+.panel-entry-head span {
+  flex: 0 0 auto;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: .12em;
+}
+
+.pe-kw {
+  margin: 6px 0 9px;
+  color: var(--faint);
+  font-size: 13px;
+  letter-spacing: .1em;
+}
+
+.panel-entry p {
+  margin: 0;
+  color: var(--body);
+  font-size: 17px;
+  line-height: 1.95;
+  text-align: justify;
+}
+
+.panel-synthesis {
+  margin-top: 8px;
+  padding: 14px 18px 12px;
+  border: 1px solid rgba(201, 159, 99, .20);
+  background: rgba(10, 9, 8, .34);
+}
+
+.panel-synthesis h4 {
+  margin: 0 0 9px;
+  color: var(--gold-hi);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: .1em;
+}
+
+.panel-synthesis p {
+  margin: 0 0 8px;
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.82;
+}
+
+.panel-synthesis p:last-child { margin-bottom: 0; }
+
+.panel-note {
+  margin-top: 12px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 14px;
+}
+
+.panel-actions button {
+  flex: 1;
+  border: 1px solid rgba(201, 159, 99, .28);
+  border-radius: 2px;
+  background: rgba(201, 159, 99, .05);
+  color: var(--body);
+  padding: 10px 12px;
+  font-size: 12px;
+  letter-spacing: .1em;
+  cursor: pointer;
+  transition: color .3s, border-color .3s, background .3s;
+}
+
+.panel-actions button:hover {
+  color: var(--ink);
+  border-color: rgba(201, 159, 99, .6);
+  background: rgba(201, 159, 99, .1);
+}
+
+/* ------------------------------------------------------------- crystal tray */
+.crystal-tray {
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  z-index: 45;
+  width: 720px;
+  transform: translateX(-50%);
+  padding: 18px 20px 16px;
+  background: rgba(10, 9, 8, .94);
+  border: 1px solid rgba(201, 159, 99, .28);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .65);
+  backdrop-filter: blur(12px);
+}
+
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tray-head b {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: .12em;
+}
+
+.tray-head span {
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.tray-head button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.tray-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.tray-stone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color .25s, border-color .25s, background .25s;
+}
+
+.tray-stone i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.tray-stone:hover,
+.tray-stone.is-selected {
+  color: var(--ink);
+  border-color: rgba(201, 159, 99, .35);
+  background: rgba(201, 159, 99, .07);
+}
+
+/* ------------------------------------------------------------------- toast */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 104px;
+  z-index: 60;
+  transform: translateX(-50%);
+  padding: 9px 15px;
+  border: 1px solid rgba(201, 159, 99, .22);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .82);
+  color: var(--body);
+  font-size: 12px;
+  letter-spacing: .1em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(8px);
+  animation: toast-in .25s var(--ease) both;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* --------------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .reading-wrap { grid-template-columns: 1fr; }
+  .reading-left { display: none; }
+  .reading-panel { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ============================================================ v2 · table */
+/* The painted table is the room; every interactive object is a separate layer. */
+.table-bg { pointer-events: none; }
+
+/* The deck is a real cutout from the plate, not a dark hit-box. */
+.deck {
+  left: 767px;
+  top: 332px;
+  width: 371px;
+  height: 478px;
+  transform: none;
+  filter: none;
+  border-radius: 10px;
+}
+.deck-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 26px rgba(0, 0, 0, .28));
+  transition: transform .35s var(--ease), filter .35s var(--ease);
+}
+.deck:hover .deck-art,
+.deck:focus-visible .deck-art {
+  transform: translateY(-5px);
+  filter: drop-shadow(0 30px 32px rgba(0, 0, 0, .38));
+}
+.deck.is-dim { opacity: 0; pointer-events: none; }
+.deck.is-blocked { pointer-events: none; }
+
+/* Cards now share the back's 3:5 proportions. */
+.card { height: 220px; margin-top: -110px; }
+.face { border-radius: 10px; }
+.face.back {
+  background: #101b1b url("./assets/cards/back.webp") center / cover no-repeat;
+  border: 1px solid rgba(195, 166, 104, .55);
+  box-shadow:
+    0 20px 30px rgba(0, 0, 0, .55),
+    inset 0 0 0 1px rgba(0, 0, 0, .35);
+  filter: brightness(1.14) saturate(1.04);
+}
+.face.back::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(211, 185, 127, .22);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.card.reversed .face.front { transform: rotateY(180deg) rotate(180deg); }
+
+/* Cards live above the fan while it is being used. */
+.table-view.is-fan-open .cards { z-index: 46; }
+.table-view.is-fan-open .ghosts { z-index: 47; }
+
+/* ------------------------------------------------------------- stones */
+.stones {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+.stone {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transition: transform .18s var(--ease), filter .18s var(--ease), border-color .18s;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .34));
+  outline: none;
+}
+.stone img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.stone:hover,
+.stone:focus-visible {
+  transform: translate(-50%, -54%) scale(1.12);
+  filter: drop-shadow(0 8px 9px rgba(0, 0, 0, .46)) brightness(1.12);
+}
+.stone.is-active {
+  border-color: rgba(237, 206, 146, .92);
+  box-shadow:
+    0 0 0 2px rgba(8, 7, 6, .5),
+    0 0 18px rgba(220, 178, 104, .48);
+}
+.stone.is-dragging {
+  transition: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  cursor: grabbing;
+  z-index: 55;
+}
+
+.stone-tip {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 11px 8px;
+  border: 1px solid rgba(201, 159, 99, .32);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .9);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transform: translate(12px, 12px);
+  white-space: nowrap;
+}
+.stone-tip b {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: .1em;
+}
+.stone-tip span {
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.crystal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(201, 159, 99, .3);
+  border-radius: 2px;
+  background: rgba(10, 9, 8, .46);
+  color: var(--body);
+  font-size: 14px;
+  letter-spacing: .08em;
+  backdrop-filter: blur(5px);
+}
+.crystal-status.is-active { color: var(--ink); border-color: rgba(201, 159, 99, .52); }
+.crystal-status .dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 12px currentColor;
+}
+
+/* --------------------------------------------------------------- fan v2 */
+.fan { z-index: 40; }
+.fan-card {
+  width: 118px;
+  height: 197px;
+  border: 1px solid rgba(201, 159, 99, .30);
+  border-radius: 10px;
+  background: #101b1b url("./assets/cards/back.webp") center / cover no-repeat;
+  box-shadow:
+    0 14px 22px rgba(0, 0, 0, .58),
+    inset 0 0 0 2px rgba(8, 7, 6, .55);
+  outline: 1px solid rgba(5, 4, 4, .78);
+  outline-offset: -1px;
+  filter: brightness(.94) saturate(.92);
+  cursor: grab;
+  touch-action: none;
+  transition: transform .58s var(--ease), opacity .25s var(--ease), border-color .25s;
+}
+.fan-card.is-picked { opacity: .22; }
+.fan-card:hover,
+.fan-card:focus-visible {
+  transform: rotate(var(--a)) translateY(-28px) scale(1.02);
+  border-color: var(--gold-hi);
+  z-index: 999 !important;
+  outline: none;
+}
+.fan-ghost {
+  position: absolute;
+  z-index: 60;
+  width: 132px;
+  height: 220px;
+  border: 1px solid rgba(232, 192, 138, .72);
+  border-radius: 10px;
+  background: #101b1b center / cover no-repeat;
+  box-shadow:
+    0 26px 40px rgba(0, 0, 0, .62),
+    0 0 0 1px rgba(0, 0, 0, .3);
+  transform: translate(-50%, -50%) rotate(-2deg);
+  pointer-events: none;
+  opacity: .94;
+}
+.fan-close {
+  position: absolute;
+  right: 282px;
+  bottom: 156px;
+  z-index: 58;
+  display: none;
+  padding: 9px 15px 8px;
+  border: 1px solid rgba(201, 159, 99, .42);
+  border-radius: 999px;
+  background: rgba(10, 9, 8, .66);
+  color: var(--gold-hi);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: .24em;
+  text-indent: .24em;
+  cursor: pointer;
+  text-shadow: 0 2px 12px #000;
+  backdrop-filter: blur(8px);
+  transition: color .25s, border-color .25s, background .25s;
+}
+.fan-close:hover { color: #fff1d8; border-color: var(--gold-hi); background: rgba(18, 12, 10, .82); }
+.table-view.is-fan-open .fan-close { display: block; }
+.table-view.is-fan-open .deck { opacity: 0; pointer-events: none; }
+
+/* keep the reading background quiet */
+.reading-bg img { filter: blur(6px) brightness(.36) saturate(.74); }
+
+@media (max-width: 900px) {
+  .stone { width: 44px; height: 44px; }
+}
+
+/* --------------------------------------------------- v3 · table controls */
+/* The deck is now the simple-draw target; its floating word opens the fan. */
+.deck-label {
+  position: absolute;
+  left: 960px;
+  top: 590px;
+  z-index: 9;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(250, 222, 176, .86);
+  font-family: var(--serif);
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-shadow:
+    0 1px 3px rgba(8, 6, 5, .9),
+    0 0 18px rgba(201, 159, 99, .28);
+  cursor: pointer;
+  transition: top .5s var(--ease), opacity .25s var(--ease);
+  animation: deck-label-float 3.8s ease-in-out infinite;
+}
+.deck-label:hover,
+.deck-label:focus-visible {
+  color: #fff1d5;
+  outline: none;
+  text-shadow:
+    0 1px 3px rgba(8, 6, 5, .9),
+    0 0 24px rgba(232, 192, 138, .58);
+}
+.table-view.has-cards .deck-label { top: 846px; }
+.deck-label.is-hidden,
+.table-view.is-fan-open .deck-label { display: none; }
+.deck.is-stowed { opacity: 0 !important; pointer-events: none !important; }
+.deck.is-appearing {
+  animation: deck-appear .72s cubic-bezier(.2, .72, .3, 1) both;
+}
+@keyframes deck-appear {
+  0% { opacity: 0; transform: translateY(-16px) rotate(-2.5deg) scale(.92); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+@keyframes deck-label-float {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+
+/* The fan closes by reversing its opening move, back into the deck. */
+.fan-close {
+  left: 50%;
+  top: auto;
+  right: auto;
+  bottom: 126px;
+  z-index: 58;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(250, 222, 176, .9);
+  font-family: var(--serif);
+  font-size: 23px;
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-shadow:
+    0 1px 3px rgba(8, 6, 5, .9),
+    0 0 18px rgba(201, 159, 99, .32);
+  backdrop-filter: none;
+}
+.fan-close:hover {
+  color: #fff2d9;
+  background: transparent;
+  border: 0;
+  text-shadow:
+    0 1px 3px rgba(8, 6, 5, .9),
+    0 0 24px rgba(232, 192, 138, .58);
+}
+.table-view.is-fan-closing .fan-close { display: none; }
+
+/* 收牌: the spread is swept from right to left into a stack, then the stack
+   leaves downward. The deck is restored only when the table is empty. */
+.fan.is-closing .fan-card {
+  transform-origin: 50% 50%;
+  transform: rotate(0deg) translate(0, 0) scale(.46);
+  opacity: 1;
+  filter: brightness(.86);
+  transition:
+    transform .62s cubic-bezier(.55, .06, .18, 1),
+    opacity .12s linear,
+    filter .3s ease;
+}
+.fan.is-closing .fan-card:hover,
+.fan.is-closing .fan-card:focus-visible {
+  transform: rotate(0deg) translate(0, 0) scale(.46);
+  border-color: rgba(201, 159, 99, .48);
+}
+.fan.is-leaving {
+  transform: translateY(560px);
+  opacity: 0;
+  transition:
+    transform .58s cubic-bezier(.55, .06, .18, 1),
+    opacity .32s ease .26s;
+}
+.fan.is-stowing.is-leaving {
+  transform: translateY(-56px) rotate(-3.5deg) scale(1.07);
+  opacity: 0;
+  transition:
+    transform .72s cubic-bezier(.38, .02, .18, 1),
+    opacity .48s ease .18s;
+}
+
+/* 13 specimens, not 13 copies of the same stone. */
+.stone {
+  width: var(--w, 52px);
+  height: var(--h, 52px);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+}
+.stone:hover,
+.stone:focus-visible {
+  transform: translate(-50%, -54%) scale(1.12) rotate(var(--r, 0deg));
+}
+.stone.is-dragging {
+  transform: translate(-50%, -50%) scale(1.08) rotate(var(--r, 0deg));
+}
+.stone img {
+  filter: saturate(.86) brightness(.94) drop-shadow(0 5px 6px rgba(0, 0, 0, .38));
+}
+
+/* --------------------------------------------------- v4 · new table */
+/* The new plate has no deck; the deck is a clean layer at the centre. */
+.deck {
+  left: 804px;
+  top: 390px;
+  width: 312px;
+  height: 402px;
+}
+.deck-label {
+  top: 800px;
+}
+.table-view.has-cards .deck-label {
+  top: 846px;
+}
+
+.stone {
+  border-radius: 8px;
+}
+.stone img {
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .38));
+}
+
+/* A real stack forms at the fan centre before the stack leaves the table. */
+.fan.is-closing .fan-card {
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) rotate(0deg) scale(.46);
+}
+.fan.is-closing .fan-card:hover,
+.fan.is-closing .fan-card:focus-visible {
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) rotate(0deg) scale(.46);
+}
+
+/* The new plate is a little darker; keep the video from stalling on decode. */
+.opening-video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: opacity, filter;
+}
+
+/* Reading keeps one open question, not a summary or a crystal reading. */
+.reading-question {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(201, 159, 99, .22);
+}
+.reading-question span,
+.panel-question span {
+  display: block;
+  color: var(--faint);
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: .2em;
+}
+.reading-question p {
+  margin: 8px 0 0;
+  color: var(--body);
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: .08em;
+}
+.panel-question {
+  margin: 18px 0 20px;
+  padding: 12px 14px;
+  border-left: 1px solid rgba(201, 159, 99, .5);
+  background: rgba(10, 9, 8, .22);
+}
+.panel-question p {
+  margin: 7px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: .05em;
+}
+
+/* --------------------------------------------------- v5 · plate as one object */
+.plate {
+  position: absolute;
+  left: 1300px;
+  top: 209px;
+  z-index: 48;
+  width: 620px;
+  height: 550px;
+  cursor: grab;
+  touch-action: none;
+  transition: left 1.45s cubic-bezier(.52, .02, .16, 1), top 1.45s cubic-bezier(.52, .02, .16, 1);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .24));
+}
+.plate.is-parked { transform: none; }
+.plate.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 36px 46px rgba(0, 0, 0, .34));
+}
+.plate-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.plate-stones {
+  position: absolute;
+  inset: 0;
+}
+.plate-stone {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.plate-stone img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 1;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35));
+  transition: filter .2s ease, transform .2s ease;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.table-view.is-active .plate-stone img {
+  animation: stone-drop 1.05s cubic-bezier(.2, .72, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * .105s + .35s);
+}
+@keyframes stone-drop {
+  0% { opacity: 0; transform: translateY(-28px) scale(.9); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.plate-stone:hover,
+.plate-stone:focus-visible {
+  border-color: rgba(232, 192, 138, .55);
+  background: rgba(255, 220, 160, .045);
+  box-shadow: 0 0 24px rgba(220, 178, 104, .22);
+}
+.plate-stone:hover img,
+.plate-stone:focus-visible img,
+.plate-stone.is-active img {
+  filter: brightness(1.2) saturate(1.08) drop-shadow(0 0 10px rgba(255, 220, 160, .28));
+}
+.plate-stone.is-active {
+  border-color: rgba(237, 206, 146, .88);
+  box-shadow:
+    0 0 0 2px rgba(8, 7, 6, .35),
+    0 0 26px rgba(220, 178, 104, .5);
+}
+.plate-stone.is-active img { opacity: 1; }
+.plate-stone.is-lifted { pointer-events: none; }
+.plate-stone.is-lifted img { opacity: 0; }
+
+.placed-stones {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+}
+.placed-stone {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .42));
+}
+.placed-stone img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.placed-stone:active { cursor: grabbing; }
+.stone-float {
+  position: absolute;
+  z-index: 70;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .45));
+}
+.stone-float img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Put the fan back near the bottom so the cloth stays free for readings. */
+.fan { bottom: 264px; }
+.table-view.is-fan-open .fan-close { display: block; }
+
+/* 收牌 sits below the fan's lowest card, above the footer line. */
+.fan-close { bottom: 126px; }
+
+/* v6: separate flip and reading actions */
+.table-actions { display:flex; gap:8px; align-items:center; }
+.table-actions .table-btn { padding:11px 14px; }
+
+/* v6: keep the source stone hidden after it leaves the plate */
+.plate-stone.is-lifted { pointer-events: none; }
+.plate-stone.is-lifted img { opacity: 0 !important; }
+.plate-stone.is-lifted { opacity: 0 !important; }
+.plate-art { object-fit: fill; }
+
+/* once the table is active, drop the opening layer entirely (its watermark patches otherwise ghost over the candle) */
+.opening-view.is-gone {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* entering a reading: no deck pop-in, and cards fly to their real reading slots */
+.table-view.is-reading .deck,
+.table-view.is-reading .deck-label {
+  opacity: 0;
+  visibility: hidden;
+}
+.table-view.is-reading-done .cards,
+.table-view.is-reading-done .ghosts {
+  opacity: 0;
+  visibility: hidden;
+}
+#view-reading.is-measuring {
+  visibility: visible !important;
+  opacity: 0 !important;
+  z-index: -1;
+  pointer-events: none;
+}
