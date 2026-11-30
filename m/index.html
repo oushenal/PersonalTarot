@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#0a0908" />
+  <title>霁 · 塔罗</title>
+  <link rel="icon" href="../src/favicon.svg" />
+  <link rel="stylesheet" href="./mobile.css?v=6" />
+</head>
+<body>
+<div id="app">
+  <section class="view opening" id="view-opening">
+    <video id="opening-video" src="./assets/opening.mp4" poster="./assets/table.jpg" muted loop playsinline autoplay preload="auto"></video>
+    <div class="opening-dark"></div>
+    <div class="opening-glow"></div>
+    <div class="opening-shade"></div>
+    <div class="opening-copy">
+      <h1>霁</h1>
+      <p class="en">What do you seek for?</p>
+      <p class="cn">所求何物？因何而来？</p>
+    </div>
+    <button id="enter" class="enter">进入</button>
+    <p class="opening-note">请找一个安静的时刻</p>
+  </section>
+
+  <section class="view table-view" id="view-table" hidden>
+    <img class="table-bg" src="./assets/table.jpg" alt="" />
+    <div class="vignette"></div>
+
+    <header class="topbar">
+      <div class="brand">霁 <span>TAROT</span></div>
+      <nav class="top-actions">
+        <button id="top-fan" class="top-action">展牌</button>
+        <button id="top-reset" class="top-action">洗牌</button>
+        <button id="top-ref" class="top-action ref-action">牌阵</button>
+        <button id="top-sound" class="top-action icon-action" aria-pressed="false">声</button>
+      </nav>
+    </header>
+
+    <button class="deck" id="deck" aria-label="打开牌堆">
+      <img src="./assets/deck.png" alt="" />
+      <span class="deck-hint">洗牌</span>
+    </button>
+
+    <div class="plate" id="plate" aria-label="水晶盘">
+      <img class="plate-art" src="./assets/plate.png" alt="" />
+      <div class="plate-stones" id="plate-stones"></div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+    <div class="ghosts" id="ghosts"></div>
+    <div class="placed-stones" id="placed-stones"></div>
+
+    <div class="fan" id="fan" aria-hidden="true">
+      <div class="fan-cards" id="fan-cards"></div>
+      <div class="fan-hit" id="fan-hit"></div>
+      <button class="fan-close" id="fan-close">收牌</button>
+    </div>
+
+    <div class="candidates" id="candidates" aria-live="polite"></div>
+
+    <footer class="bottom">
+      <div class="status" id="status">洗牌，或直接拖一张到桌上</div>
+      <div class="actions">
+        <button id="flip" disabled>翻牌</button>
+        <button id="reveal" disabled>解读</button>
+      </div>
+    </footer>
+    <div class="toast" id="toast" hidden></div>
+  </section>
+
+  <section class="view reading" id="view-reading" hidden>
+    <div class="reading-bg"></div>
+    <header class="reading-head">
+      <button id="reading-back" class="back">←</button>
+      <div>
+        <p class="eyebrow">READING</p>
+        <h2 id="reading-title">解读</h2>
+      </div>
+    </header>
+    <main class="reading-body">
+      <p class="reading-question" id="reading-question">留一个问题：你真正想问的是什么？</p>
+      <div class="reading-cards" id="reading-cards"></div>
+      <p class="reading-note">塔罗不替代医疗、法律或投资建议。牌面提供的是观察角度，决定仍在您手里。</p>
+    </main>
+  </section>
+
+  <section class="view reference" id="view-reference" hidden>
+    <header class="reference-head">
+      <button id="ref-back" class="back">←</button>
+      <div>
+        <p class="eyebrow">SPREADS</p>
+        <h2>牌阵</h2>
+      </div>
+    </header>
+    <div class="reference-body">
+      <div class="reference-list" id="reference-list"></div>
+      <div class="reference-detail">
+        <div class="reference-stage" id="reference-stage"></div>
+        <p class="reference-count" id="reference-count"></p>
+        <h3 id="reference-title"></h3>
+        <p id="reference-desc"></p>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="./mobile.js?v=6"></script>
+</body>
+</html>
