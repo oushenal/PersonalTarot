@@ -16,33 +16,37 @@ for (const [id, text] of Object.entries(CARD_TEXT)) {
 }
 
 const CARD_SM = new URL("./assets/cards-sm/", import.meta.url).href;
-const CARD_LG = new URL("./assets/cards/", import.meta.url).href;
+const CARD_LG = CARD_SM;
+const BACK_IMG = new URL("./assets/cards-sm/back.webp", import.meta.url).href;
 const CRYSTAL_BASE = new URL("./assets/crystals/", import.meta.url).href;
+const SRC_W = 1440;
+const SRC_H = 2560;
+const PLATE_SRC = { x: 514, y: 1566, w: 858, h: 784 };
 
 const SPLIT = {
-  clear: "split-1.png",
-  "smoky-quartz": "split-2.png",
-  "green-fluorite": "split-3.png",
-  amethyst: "split-4.png",
-  "silver-obsidian": "split-5.png",
-  peridot: "split-6.png",
-  "yellow-fluorite": "split-7.png",
-  obsidian: "split-8.png",
-  garnet: "split-9.png",
-  "blue-calcite": "split-10.png",
+  clear: "split-1.webp",
+  "smoky-quartz": "split-2.webp",
+  "green-fluorite": "split-3.webp",
+  amethyst: "split-4.webp",
+  "silver-obsidian": "split-5.webp",
+  peridot: "split-6.webp",
+  "yellow-fluorite": "split-7.webp",
+  obsidian: "split-8.webp",
+  garnet: "split-9.webp",
+  "blue-calcite": "split-10.webp",
 };
 
 const PLATE_STONES = {
-  clear: [9, 20, 46, 62, -8],
-  "silver-obsidian": [23, 22, 42, 36, 9],
-  "green-fluorite": [38, 26, 40, 56, -5],
-  amethyst: [10, 45, 52, 56, -4],
-  peridot: [23, 52, 34, 52, 7],
-  "blue-calcite": [12, 68, 38, 50, -10],
-  "yellow-fluorite": [28, 69, 30, 42, 8],
-  obsidian: [42, 64, 44, 50, 5],
-  garnet: [51, 78, 28, 34, 12],
-  "smoky-quartz": [48, 46, 34, 48, -7],
+  clear:            [14, 22, 19, 24, -8],
+  "smoky-quartz":   [26, 34, 12, 15, -7],
+  "green-fluorite": [37, 40, 13, 15, -5],
+  amethyst:         [12, 47, 17, 23, -4],
+  "silver-obsidian":[26, 53, 17, 21, 9],
+  peridot:          [15, 66, 13, 16, 7],
+  "yellow-fluorite":[26, 72, 11, 14, 8],
+  obsidian:         [37, 65, 17, 20, 5],
+  garnet:           [38, 81, 9, 11, 12],
+  "blue-calcite":   [47, 79, 13, 15, -10],
 };
 
 const state = {
@@ -89,6 +93,7 @@ const fanHit = $("#fan-hit");
 const fanClose = $("#fan-close");
 const flipBtn = $("#flip");
 const revealBtn = $("#reveal");
+const recallBtn = $("#recall");
 
 let toastTimer = 0;
 function toast(text, ms = 1800) {
@@ -123,16 +128,22 @@ $("#enter").addEventListener("click", () => {
 
 /* ---------- plate + crystals ---------- */
 function initPlatePosition() {
-  const r = plate.getBoundingClientRect();
   const b = table.getBoundingClientRect();
-  if (!r.width) return;
-  const left = r.left - b.left;
-  const top = r.top - b.top;
+  if (!b.width) return;
+  const cover = Math.max(b.width / SRC_W, b.height / SRC_H);
+  const offX = (b.width - SRC_W * cover) / 2;
+  const offY = (b.height - SRC_H * cover) / 2;
+  const left = offX + PLATE_SRC.x * cover;
+  const top = offY + PLATE_SRC.y * cover;
+  const w = PLATE_SRC.w * cover;
+  const h = PLATE_SRC.h * cover;
   plate.style.left = `${left}px`;
   plate.style.top = `${top}px`;
+  plate.style.width = `${w}px`;
+  plate.style.height = `${h}px`;
   plate.style.right = "auto";
   plate.style.bottom = "auto";
-  state.plateHome = { left, top };
+  state.plateHome = { left, top, w, h };
 }
 function parkPlate() {
   if (!state.plateHome) return;
@@ -169,8 +180,8 @@ function bindPlateDrag() {
     plate.classList.remove("is-parked");
     const b = table.getBoundingClientRect();
     const w = plate.offsetWidth, h = plate.offsetHeight;
-    plate.style.left = `${clamp(down.left + dx, -w * 0.55, b.width - w * 0.3)}px`;
-    plate.style.top = `${clamp(down.top + dy, 90, b.height - h * 0.55)}px`;
+    plate.style.left = `${clamp(down.left + dx, -w, b.width)}px`;
+    plate.style.top = `${clamp(down.top + dy, -h, b.height)}px`;
   });
   plate.addEventListener("pointerup", () => {
     if (down?.moved) plate.classList.remove("is-dragging");
@@ -188,9 +199,10 @@ function initCrystals() {
     b.dataset.id = c.id;
     b.style.setProperty("--x", `${x}%`);
     b.style.setProperty("--y", `${y}%`);
-    b.style.setProperty("--w", `${w}px`);
-    b.style.setProperty("--h", `${h}px`);
+    b.style.setProperty("--w", `${w}%`);
+    b.style.setProperty("--h", `${h}%`);
     b.style.setProperty("--r", `${r}deg`);
+    b.style.setProperty("--i", `${stonesLayer.children.length}`);
     b.innerHTML = `<img src="${CRYSTAL_BASE}${SPLIT[c.id]}" alt="${c.name}" />`;
     b.addEventListener("pointerdown", (e) => startStoneDrag(e, c, b));
     b.addEventListener("click", (e) => {
@@ -206,13 +218,24 @@ function selectCrystal(c, button) {
   state.crystal = was ? null : c.id;
   for (const el of stonesLayer.children) el.classList.toggle("active", el.dataset.id === state.crystal);
   if (was) {
-    setStatus("石盘 · 拖一颗水晶到桌布");
+  setStatus("石盘 · 点一颗水晶");
+    recallBtn.hidden = true;
     unParkPlate();
     return;
   }
+  recallBtn.hidden = false;
   setStatus(`${c.name} · ${c.gloss}`);
   setTimeout(() => { if (state.crystal === c.id) parkPlate(); }, 360);
 }
+
+function recallCrystal() {
+  state.crystal = null;
+  for (const el of stonesLayer.children) el.classList.remove("active");
+  recallBtn.hidden = true;
+  unParkPlate();
+  setStatus("石盘 · 点一颗水晶");
+}
+recallBtn?.addEventListener("click", recallCrystal);
 
 function startStoneDrag(e, c, button) {
   if (e.button !== undefined && e.button !== 0) return;
@@ -269,8 +292,10 @@ function startStoneDrag(e, c, button) {
     state.crystal = c.id;
     state.placed.push({ id: c.id, el: item, img });
     button.style.opacity = "0";
+    button.style.visibility = "hidden";
     button.style.pointerEvents = "none";
     button.classList.remove("active");
+    recallBtn.hidden = false;
     setStatus(`${c.name} · ${c.gloss}`);
     bindPlaced(item);
     for (const el of stonesLayer.children) el.classList.toggle("active", el.dataset.id === c.id);
@@ -304,9 +329,9 @@ function bindPlaced(item) {
         item.remove();
         state.placed = state.placed.filter((x) => x.el !== item);
         const src = [...stonesLayer.children].find((el) => el.dataset.id === item.dataset.id);
-        if (src) { src.style.opacity = ""; src.style.pointerEvents = ""; }
+        if (src) { src.style.opacity = ""; src.style.visibility = ""; src.style.pointerEvents = ""; }
         state.crystal = null;
-        toast("已放回盘中");
+      toast("已放回盘中");
       }
       down = null;
     };
@@ -333,12 +358,12 @@ function resetGame() {
   candidates.classList.remove("is-visible");
   setStatus("洗牌，或直接拖一张到桌上");
   unParkPlate();
-  for (const el of stonesLayer.children) { el.classList.remove("active"); el.style.opacity = ""; }
+  for (const el of stonesLayer.children) { el.classList.remove("active"); el.style.opacity = ""; el.style.visibility = ""; el.style.pointerEvents = ""; }
   deck.classList.remove("is-hidden");
   $("#shuffle")?.classList.remove("is-hidden");
   flipBtn.disabled = true;
   revealBtn.disabled = true;
-  flipBtn.textContent = "翻牌";
+  flipBtn.textContent = "已翻牌";
   table.classList.remove("has-cards", "is-fan-open", "is-fan-closing");
 }
 
@@ -382,7 +407,7 @@ function finishFanClose() {
   state.fanOpen = false;
   state.fanClosing = false;
   fan.setAttribute("aria-hidden", "true");
-  deck.classList.remove("is-hidden");
+  deck.classList.toggle("is-hidden", state.cards.length > 0);
   table.classList.remove("is-fan-open");
   fanCards.innerHTML = "";
 }
@@ -481,11 +506,13 @@ function addCard(id, x, y) {
   el.style.setProperty("--front", `url("${CARD_SM}${id}.webp")`);
   const cw = el.getBoundingClientRect().width || 64;
   const ch = el.getBoundingClientRect().height || 106;
+  el.style.width = `${cw}px`;
+  el.style.height = `${ch}px`;
   const left = clamp(x - cw / 2, 12, W() - cw - 12);
   const top = clamp(y - ch / 2, 92, H() - ch - 118);
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
-  el.innerHTML = `<div class="face back"></div><div class="face front"></div>`;
+  el.innerHTML = `<div class="face back"><img src="${BACK_IMG}" alt="" draggable="false"></div><div class="face front"></div>`;
   el.addEventListener("pointerdown", (e) => startCardDrag(e, el));
   cardsLayer.append(el);
   const item = { id, reversed, el };
@@ -494,7 +521,7 @@ function addCard(id, x, y) {
   state.preferred = null;
   flipBtn.disabled = false;
   revealBtn.disabled = false;
-  flipBtn.textContent = "翻牌";
+  flipBtn.textContent = "已翻牌";
   table.classList.add("has-cards");
   updateRecognition();
   return item;

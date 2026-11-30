@@ -1830,17 +1830,19 @@ button { font: inherit; }
 /* ------------------------------------------------- v8 · spread candidates */
 .spread-candidates {
   position: absolute;
-  left: 112px;
-  top: 462px;
+  right: 86px;
+  left: auto;
+  top: 112px;
   z-index: 52;
   display: none;
   width: auto;
-  max-width: 380px;
+  max-width: 340px;
   padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
   backdrop-filter: none;
+  text-align: right;
   transition: opacity .35s ease;
 }
 .spread-candidates.is-visible { display: block; }
@@ -1857,7 +1859,7 @@ button { font: inherit; }
   font-size: 21px;
   line-height: 1.45;
   letter-spacing: .22em;
-  text-align: left;
+  text-align: right;
   text-shadow: 0 1px 3px rgba(12, 8, 7, .82), 0 0 10px rgba(12, 8, 7, .48), 0 0 18px rgba(201, 159, 99, .18);
   cursor: pointer;
   transition: color .55s ease, opacity .55s ease;
