@@ -362,7 +362,7 @@ function resetGame() {
   $("#shuffle")?.classList.remove("is-hidden");
   flipBtn.disabled = true;
   revealBtn.disabled = true;
-  flipBtn.textContent = "已翻牌";
+  flipBtn.textContent = "翻牌";
   table.classList.remove("has-cards", "is-fan-open", "is-fan-closing");
 }
 
@@ -520,7 +520,7 @@ function addCard(id, x, y) {
   state.preferred = null;
   flipBtn.disabled = false;
   revealBtn.disabled = false;
-  flipBtn.textContent = "已翻牌";
+  flipBtn.textContent = "翻牌";
   table.classList.add("has-cards");
   updateRecognition();
   return item;
@@ -790,6 +790,7 @@ document.addEventListener("visibilitychange", () => {
   video.pause();
 });
 init();
+
 
 
 

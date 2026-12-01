@@ -180,3 +180,13 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 
 
 
+
+/* make long-form mobile views actually scroll (overrides #app .view overflow:hidden) */
+#app > .view.reading,
+#app > .view.reference {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
