@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a0908" />
   <title>霁 · 塔罗</title>
   <link rel="icon" href="../src/favicon.svg" />
-  <link rel="stylesheet" href="./mobile.css?v=9" />
+  <link rel="stylesheet" href="./mobile.css?v=11" />
 </head>
 <body>
 <div id="app">
@@ -33,12 +33,11 @@
       <nav class="top-actions">
         <button id="top-fan" class="top-action">展牌</button>
         <button id="top-reset" class="top-action">洗牌</button>
+        <button id="recall" class="top-action recall-action" hidden>更换水晶</button>
         <button id="top-ref" class="top-action ref-action">牌阵</button>
         <button id="top-sound" class="top-action icon-action" aria-pressed="false">声</button>
       </nav>
     </header>
-    <button id="recall" class="recall-float" hidden>更换水晶</button>
-
     <button class="deck" id="deck" aria-label="打开牌堆">
       <img src="./assets/deck.png" alt="" />
       <span class="deck-hint">洗牌</span>
@@ -106,6 +105,9 @@
     </div>
   </section>
 </div>
-<script type="module" src="./mobile.js?v=9"></script>
+<script type="module" src="./mobile.js?v=11"></script>
 </body>
 </html>
+
+
+

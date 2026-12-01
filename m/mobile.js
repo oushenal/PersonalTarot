@@ -1,4 +1,4 @@
-import { CARDS, CARD_BY_ID, CRYSTALS } from "../src/data/cards.js";
+﻿import { CARDS, CARD_BY_ID, CRYSTALS } from "../src/data/cards.js";
 import { CARD_TEXT } from "../src/data/card-text.js";
 import { SPREADS, classify, assignLabels, mulberry32, cryptoSeed } from "../src/data/spreads.js";
 
@@ -130,13 +130,12 @@ $("#enter").addEventListener("click", () => {
 function initPlatePosition() {
   const b = table.getBoundingClientRect();
   if (!b.width) return;
-  const cover = Math.max(b.width / SRC_W, b.height / SRC_H);
-  const offX = (b.width - SRC_W * cover) / 2;
-  const offY = (b.height - SRC_H * cover) / 2;
-  const left = offX + PLATE_SRC.x * cover;
-  const top = offY + PLATE_SRC.y * cover;
-  const w = PLATE_SRC.w * cover;
-  const h = PLATE_SRC.h * cover;
+  // Match the supplied mobile base: plate sits low-right, full size, and
+  // leaves the frame entirely when a crystal is selected.
+  const w = b.width * 0.56;
+  const h = w * (784 / 858);
+  const left = b.width * 0.34;
+  const top = b.height * 0.66;
   plate.style.left = `${left}px`;
   plate.style.top = `${top}px`;
   plate.style.width = `${w}px`;
@@ -148,8 +147,8 @@ function initPlatePosition() {
 function parkPlate() {
   if (!state.plateHome) return;
   const b = table.getBoundingClientRect();
-  const w = plate.offsetWidth;
-  plate.style.left = `${b.width - w * 0.45}px`;
+  // Fully leave the viewport; recall is the only way back.
+  plate.style.left = `${b.width + 14}px`;
   plate.classList.add("is-parked");
 }
 function unParkPlate() {
@@ -637,7 +636,7 @@ function renderCandidates() {
       setTimeout(() => {
         updateRecognition();
         ghosts.classList.remove("is-switching");
-      }, 260);
+      }, 760);
     });
     candidates.append(b);
   }
@@ -782,12 +781,15 @@ function stopNoise() {
 function init() {
   state.deck = shuffle(CARDS.map((c) => c.id));
   initCrystals();
-  bindPlateDrag();
   bindFan();
   startOpening();
+  addEventListener("resize", () => { if (!plate.classList.contains("is-parked")) initPlatePosition(); });
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
   video.pause();
 });
 init();
+
+
+
